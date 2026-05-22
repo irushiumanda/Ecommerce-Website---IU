@@ -4,7 +4,8 @@
 }
 
 .home__hero {
-  background: #eff6ff;
+  background: var(--color-black);
+  color: var(--color-white);
   padding: 4rem 2rem;
   text-align: center;
 }

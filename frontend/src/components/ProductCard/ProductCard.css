@@ -1,13 +1,14 @@
 .product-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   overflow: hidden;
 }
 
 .product-card img {
   aspect-ratio: 4 / 3;
-  background: #f3f4f6;
+  background: var(--color-white);
+  border-bottom: 1px solid var(--color-border);
   display: block;
   object-fit: cover;
   width: 100%;

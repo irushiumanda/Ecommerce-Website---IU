@@ -6,7 +6,8 @@
 }
 
 .product-details img {
-  background: #f3f4f6;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   width: 100%;
 }

@@ -2,9 +2,15 @@
   box-sizing: border-box;
 }
 
+:root {
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-border: #000000;
+}
+
 body {
-  background: #f9fafb;
-  color: #111827;
+  background: var(--color-white);
+  color: var(--color-black);
   font-family: Arial, sans-serif;
   margin: 0;
 }
@@ -15,16 +21,27 @@ input {
 }
 
 button {
-  background: #2563eb;
-  border: 0;
+  background: var(--color-black);
+  border: 1px solid var(--color-black);
   border-radius: 6px;
-  color: #ffffff;
+  color: var(--color-white);
   cursor: pointer;
   padding: 0.75rem 1rem;
 }
 
+button:hover {
+  background: var(--color-white);
+  color: var(--color-black);
+}
+
 input {
-  border: 1px solid #d1d5db;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
   border-radius: 6px;
+  color: var(--color-black);
   padding: 0.75rem 1rem;
+}
+
+a {
+  color: var(--color-black);
 }

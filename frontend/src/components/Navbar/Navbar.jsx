@@ -5,7 +5,8 @@ function Navbar() {
   return (
     <header className="navbar">
       <Link className="navbar__brand" to="/">
-        Ecommerce
+        <img className="navbar__logo" src="/iu-logo.jpg" alt="IU logo" />
+        <span>IU</span>
       </Link>
       <nav className="navbar__links">
         <NavLink to="/">Home</NavLink>
