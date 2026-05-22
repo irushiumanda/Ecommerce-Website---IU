@@ -24,13 +24,8 @@ function Login() {
     try {
       const response = await login(form);
       localStorage.setItem("iuStoreUser", JSON.stringify(response.user));
-
-      if (response.user.role === "admin") {
-        navigate("/admin");
-        return;
-      }
-
-      setStatus(`Welcome back, ${response.user.name}`);
+      setStatus(`Login successful. Welcome back, ${response.user.name}`);
+      setTimeout(() => navigate("/"), 1200);
     } catch (error) {
       setStatus(error.message || "User login failed");
     } finally {

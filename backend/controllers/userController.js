@@ -15,26 +15,36 @@ function publicUser(user) {
 }
 
 async function registerUser(req, res) {
-  const { email, name, password } = req.body;
+  try {
+    const { email, name, password } = req.body;
 
-  if (!email || !name || !password) {
-    return res.status(400).json({ message: "Name, email, and password are required" });
+    if (!email || !name || !password) {
+      return res.status(400).json({ message: "Name, email, and password are required" });
+    }
+
+    const normalizedEmail = normalizeEmail(email);
+    const existingUser = await User.findOne({ email: normalizedEmail });
+
+    if (existingUser) {
+      return res.status(409).json({ message: "An account with this email already exists" });
+    }
+
+    const user = await User.create({
+      email: normalizedEmail,
+      name: String(name).trim(),
+      password: hashPassword(password),
+      role: "user",
+    });
+
+    res.status(201).json({ message: "User registered", user: publicUser(user) });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: "An account with this email already exists" });
+    }
+
+    console.error("User registration failed", error);
+    res.status(500).json({ message: "User registration failed. Please check the database connection." });
   }
-
-  const existingUser = await User.findOne({ email: normalizeEmail(email) });
-
-  if (existingUser) {
-    return res.status(409).json({ message: "An account with this email already exists" });
-  }
-
-  const user = await User.create({
-    email: normalizeEmail(email),
-    name: String(name).trim(),
-    password: hashPassword(password),
-    role: "user",
-  });
-
-  res.status(201).json({ message: "User registered", user: publicUser(user) });
 }
 
 async function loginUser(req, res) {
