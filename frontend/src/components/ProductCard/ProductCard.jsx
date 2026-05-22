@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
+import { useCart } from "../../context/CartContext";
 import "./ProductCard.css";
 
 function ProductCard({ product }) {
+  const { addToCart } = useCart();
+
   return (
     <article className="product-card">
       <img src={product.image} alt={product.name} />
@@ -9,7 +12,12 @@ function ProductCard({ product }) {
         <h3>{product.name}</h3>
         <p>{product.description}</p>
         <strong>${product.price}</strong>
-        <Link to={`/products/${product.id}`}>View details</Link>
+        <div className="product-card__actions">
+          <Link to={`/products/${product.id}`}>View details</Link>
+          <button type="button" onClick={() => addToCart(product)}>
+            Add to cart
+          </button>
+        </div>
       </div>
     </article>
   );

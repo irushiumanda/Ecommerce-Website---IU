@@ -1,10 +1,13 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
 import "./Navbar.css";
 
 function Navbar() {
   const navigate = useNavigate();
   const { logout, user } = useAuth();
+  const { cartItems } = useCart();
+  const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   function handleLogout() {
     logout();
@@ -20,7 +23,10 @@ function Navbar() {
       <nav className="navbar__links">
         <NavLink to="/">Home</NavLink>
         <NavLink to="/products">Products</NavLink>
-        <NavLink to="/checkout">Checkout</NavLink>
+        <NavLink className="navbar__cart" to="/checkout">
+          Cart
+          {cartCount > 0 && <span>{cartCount}</span>}
+        </NavLink>
         {user ? (
           <>
             {user.role === "admin" ? (
