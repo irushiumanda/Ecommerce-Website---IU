@@ -7,6 +7,13 @@ export function login(credentials) {
   });
 }
 
+export function forgotPassword(details) {
+  return apiRequest("/users/forgot-password", {
+    body: JSON.stringify(details),
+    method: "POST",
+  });
+}
+
 export function register(user) {
   return apiRequest("/users/register", {
     body: JSON.stringify(user),

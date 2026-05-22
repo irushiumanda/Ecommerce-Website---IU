@@ -23,7 +23,11 @@ function Navbar() {
         <NavLink to="/checkout">Checkout</NavLink>
         {user ? (
           <>
-            <NavLink to="/profile">Profile</NavLink>
+            {user.role === "admin" ? (
+              <NavLink to="/admin">Admin Panel</NavLink>
+            ) : (
+              <NavLink to="/profile">Profile</NavLink>
+            )}
             <button className="navbar__logout" type="button" onClick={handleLogout}>
               Logout
             </button>

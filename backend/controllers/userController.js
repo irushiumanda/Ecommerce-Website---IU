@@ -135,4 +135,35 @@ async function changePassword(req, res) {
   }
 }
 
-module.exports = { changePassword, loginAdmin, loginUser, registerUser, updateUserProfile };
+async function forgotPassword(req, res) {
+  try {
+    const { email, newPassword } = req.body;
+
+    if (!email || !newPassword) {
+      return res.status(400).json({ message: "Email and new password are required" });
+    }
+
+    const user = await User.findOne({ email: normalizeEmail(email) });
+
+    if (!user) {
+      return res.status(404).json({ message: "No account found with this email" });
+    }
+
+    user.password = hashPassword(newPassword);
+    await user.save();
+
+    res.json({ message: "Password reset successfully. You can login now." });
+  } catch (error) {
+    console.error("Password reset failed", error);
+    res.status(500).json({ message: "Password reset failed" });
+  }
+}
+
+module.exports = {
+  changePassword,
+  forgotPassword,
+  loginAdmin,
+  loginUser,
+  registerUser,
+  updateUserProfile,
+};

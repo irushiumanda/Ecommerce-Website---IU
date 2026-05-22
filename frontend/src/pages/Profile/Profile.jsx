@@ -22,6 +22,10 @@ function Profile() {
     return <Navigate to="/login" replace />;
   }
 
+  if (user.role === "admin") {
+    return <Navigate to="/admin" replace />;
+  }
+
   function handleProfileChange(event) {
     setProfile((currentProfile) => ({
       ...currentProfile,
