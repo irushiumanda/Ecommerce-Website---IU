@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import { login } from "../../services/authService";
 import "./Login.css";
 
 function Login() {
   const navigate = useNavigate();
+  const { setUser } = useAuth();
   const [form, setForm] = useState({ email: "", password: "" });
   const [status, setStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -23,7 +25,7 @@ function Login() {
 
     try {
       const response = await login(form);
-      localStorage.setItem("iuStoreUser", JSON.stringify(response.user));
+      setUser(response.user);
       setStatus(`Login successful. Welcome back, ${response.user.name}`);
       setTimeout(() => navigate("/"), 1200);
     } catch (error) {

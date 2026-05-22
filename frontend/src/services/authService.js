@@ -13,3 +13,17 @@ export function register(user) {
     method: "POST",
   });
 }
+
+export function updateProfile(userId, profile) {
+  return apiRequest(`/users/${userId}/profile`, {
+    body: JSON.stringify(profile),
+    method: "PUT",
+  });
+}
+
+export function changePassword(userId, passwords) {
+  return apiRequest(`/users/${userId}/password`, {
+    body: JSON.stringify(passwords),
+    method: "PUT",
+  });
+}

@@ -6,6 +6,7 @@ import Checkout from "./pages/Checkout/Checkout";
 import Login from "./pages/Login/Login";
 import Register from "./pages/Register/Register";
 import AdminPanel from "./pages/AdminPanel/AdminPanel";
+import Profile from "./pages/Profile/Profile";
 
 function AppRoutes() {
   return (
@@ -16,6 +17,7 @@ function AppRoutes() {
       <Route path="/checkout" element={<Checkout />} />
       <Route path="/login" element={<Login />} />
       <Route path="/admin" element={<AdminPanel />} />
+      <Route path="/profile" element={<Profile />} />
       <Route path="/register" element={<Register />} />
     </Routes>
   );

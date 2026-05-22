@@ -26,6 +26,7 @@
 }
 
 .navbar__links {
+  align-items: center;
   display: flex;
   gap: 1rem;
 }
@@ -37,4 +38,8 @@
 
 .navbar__links a.active {
   border-bottom: 2px solid var(--color-black);
+}
+
+.navbar__logout {
+  padding: 0.5rem 0.75rem;
 }

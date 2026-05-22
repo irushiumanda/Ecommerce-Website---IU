@@ -7,9 +7,14 @@ function normalizeEmail(email) {
 
 function publicUser(user) {
   return {
+    address: user.address,
+    city: user.city,
     email: user.email,
     id: user._id,
+    mobile: user.mobile,
     name: user.name,
+    profileImage: user.profileImage,
+    province: user.province,
     role: user.role,
   };
 }
@@ -76,4 +81,58 @@ async function loginAdmin(req, res) {
   res.json({ message: "Admin logged in", user: publicUser(user) });
 }
 
-module.exports = { loginAdmin, loginUser, registerUser };
+async function updateUserProfile(req, res) {
+  try {
+    const { address, city, mobile, name, profileImage, province } = req.body;
+    const user = await User.findByIdAndUpdate(
+      req.params.id,
+      {
+        address: address || "",
+        city: city || "",
+        mobile: mobile || "",
+        name: name || "",
+        profileImage: profileImage || "",
+        province: province || "",
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.json({ message: "Profile updated", user: publicUser(user) });
+  } catch (error) {
+    console.error("Profile update failed", error);
+    res.status(500).json({ message: "Profile update failed" });
+  }
+}
+
+async function changePassword(req, res) {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    const user = await User.findById(req.params.id);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ message: "Current password and new password are required" });
+    }
+
+    if (user.password !== hashPassword(currentPassword)) {
+      return res.status(401).json({ message: "Current password is incorrect" });
+    }
+
+    user.password = hashPassword(newPassword);
+    await user.save();
+
+    res.json({ message: "Password changed successfully" });
+  } catch (error) {
+    console.error("Password change failed", error);
+    res.status(500).json({ message: "Password change failed" });
+  }
+}
+
+module.exports = { changePassword, loginAdmin, loginUser, registerUser, updateUserProfile };

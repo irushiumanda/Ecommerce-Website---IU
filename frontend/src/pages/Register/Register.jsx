@@ -1,8 +1,12 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import { register } from "../../services/authService";
 import "./Register.css";
 
 function Register() {
+  const navigate = useNavigate();
+  const { setUser } = useAuth();
   const [form, setForm] = useState({ email: "", name: "", password: "" });
   const [status, setStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -21,7 +25,9 @@ function Register() {
 
     try {
       const response = await register(form);
+      setUser(response.user);
       setStatus(`Account created for ${response.user.name}`);
+      setTimeout(() => navigate("/"), 1200);
     } catch (error) {
       setStatus(error.message || "Registration failed");
     } finally {
