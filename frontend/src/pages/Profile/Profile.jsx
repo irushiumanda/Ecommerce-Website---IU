@@ -4,6 +4,18 @@ import { useAuth } from "../../context/AuthContext";
 import { changePassword, updateProfile } from "../../services/authService";
 import "./Profile.css";
 
+const PROVINCES = [
+  "Western",
+  "Central",
+  "Southern",
+  "Eastern",
+  "Northern",
+  "North Western",
+  "North Central",
+  "Sabaragamuwa",
+  "Uva",
+];
+
 function Profile() {
   const { setUser, user } = useAuth();
   const [profile, setProfile] = useState({
@@ -57,6 +69,13 @@ function Profile() {
     reader.readAsDataURL(file);
   }
 
+  function handleImageRemove() {
+    setProfile((currentProfile) => ({
+      ...currentProfile,
+      profileImage: "",
+    }));
+  }
+
   async function handleProfileSubmit(event) {
     event.preventDefault();
     setProfileStatus("");
@@ -87,7 +106,11 @@ function Profile() {
     <main className="profile-page">
       <section className="profile-page__header">
         <div className="profile-page__avatar">
-          {profile.profileImage ? <img src={profile.profileImage} alt={profile.name} /> : <span>{profile.name[0]}</span>}
+          {profile.profileImage ? (
+            <img src={profile.profileImage} alt={profile.name} />
+          ) : (
+            <span>{profile.name[0]}</span>
+          )}
         </div>
         <div>
           <h1>Profile</h1>
@@ -107,11 +130,18 @@ function Profile() {
         </label>
         <label>
           Address
-          <input name="address" onChange={handleProfileChange} type="text" value={profile.address} />
+          <textarea name="address" onChange={handleProfileChange} rows="3" value={profile.address} />
         </label>
         <label>
           Province
-          <input name="province" onChange={handleProfileChange} type="text" value={profile.province} />
+          <select name="province" onChange={handleProfileChange} value={profile.province}>
+            <option value="">Province</option>
+            {PROVINCES.map((province) => (
+              <option key={province} value={province}>
+                {province}
+              </option>
+            ))}
+          </select>
         </label>
         <label>
           City
@@ -121,6 +151,11 @@ function Profile() {
           Profile Image
           <input accept="image/*" onChange={handleImageChange} type="file" />
         </label>
+        {profile.profileImage && (
+          <button className="profile-form__secondary" onClick={handleImageRemove} type="button">
+            Remove Profile Image
+          </button>
+        )}
         <button type="submit">Save Profile</button>
         {profileStatus && <p className="profile-form__status">{profileStatus}</p>}
       </form>

@@ -1,6 +1,18 @@
 const User = require("../models/User");
 const { hashPassword } = require("../utils/password");
 
+const PROVINCES = [
+  "Western",
+  "Central",
+  "Southern",
+  "Eastern",
+  "Northern",
+  "North Western",
+  "North Central",
+  "Sabaragamuwa",
+  "Uva",
+];
+
 function normalizeEmail(email) {
   return String(email || "").trim().toLowerCase();
 }
@@ -21,10 +33,16 @@ function publicUser(user) {
 
 async function registerUser(req, res) {
   try {
-    const { email, name, password } = req.body;
+    const { address, city, email, mobile, name, password, province } = req.body;
 
-    if (!email || !name || !password) {
-      return res.status(400).json({ message: "Name, email, and password are required" });
+    if (!address || !city || !email || !mobile || !name || !password || !province) {
+      return res.status(400).json({
+        message: "Name, email, mobile number, address, province, city, and password are required",
+      });
+    }
+
+    if (!PROVINCES.includes(province)) {
+      return res.status(400).json({ message: "Please select a valid province" });
     }
 
     const normalizedEmail = normalizeEmail(email);
@@ -35,9 +53,13 @@ async function registerUser(req, res) {
     }
 
     const user = await User.create({
+      address: String(address).trim(),
+      city: String(city).trim(),
       email: normalizedEmail,
+      mobile: String(mobile).trim(),
       name: String(name).trim(),
       password: hashPassword(password),
+      province: String(province).trim(),
       role: "user",
     });
 

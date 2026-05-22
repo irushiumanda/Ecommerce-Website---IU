@@ -16,7 +16,9 @@ body {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -34,12 +36,18 @@ button:hover {
   color: var(--color-black);
 }
 
-input {
+input,
+select,
+textarea {
   background: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: 6px;
   color: var(--color-black);
   padding: 0.75rem 1rem;
+}
+
+textarea {
+  resize: vertical;
 }
 
 a {
