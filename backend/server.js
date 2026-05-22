@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const connectDB = require("./config/db");
+const seedAdmin = require("./config/seedAdmin");
 const productRoutes = require("./routes/productRoutes");
 const userRoutes = require("./routes/userRoutes");
 const orderRoutes = require("./routes/orderRoutes");
@@ -23,6 +24,7 @@ app.get("/", (req, res) => {
 });
 
 connectDB()
+  .then(seedAdmin)
   .then(() => {
     app.listen(port, () => {
       console.log(`Server running on port ${port}`);

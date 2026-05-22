@@ -1,14 +1,66 @@
+import { useState } from "react";
+import { register } from "../../services/authService";
 import "./Register.css";
 
 function Register() {
+  const [form, setForm] = useState({ email: "", name: "", password: "" });
+  const [status, setStatus] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  function handleChange(event) {
+    setForm((currentForm) => ({
+      ...currentForm,
+      [event.target.name]: event.target.value,
+    }));
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setIsSubmitting(true);
+    setStatus("");
+
+    try {
+      const response = await register(form);
+      setStatus(`Account created for ${response.user.name}`);
+    } catch (error) {
+      setStatus(error.message || "Registration failed");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <main className="auth-page">
-      <form className="auth-form">
+      <form className="auth-form" onSubmit={handleSubmit}>
         <h1>Register</h1>
-        <input type="text" placeholder="Name" />
-        <input type="email" placeholder="Email" />
-        <input type="password" placeholder="Password" />
-        <button type="submit">Create account</button>
+        <input
+          name="name"
+          onChange={handleChange}
+          placeholder="Name"
+          required
+          type="text"
+          value={form.name}
+        />
+        <input
+          name="email"
+          onChange={handleChange}
+          placeholder="Email"
+          required
+          type="email"
+          value={form.email}
+        />
+        <input
+          name="password"
+          onChange={handleChange}
+          placeholder="Password"
+          required
+          type="password"
+          value={form.password}
+        />
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Creating..." : "Create account"}
+        </button>
+        {status && <p className="auth-form__status">{status}</p>}
       </form>
     </main>
   );

@@ -1,13 +1,67 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { login } from "../../services/authService";
 import "./Login.css";
 
 function Login() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [status, setStatus] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  function handleChange(event) {
+    setForm((currentForm) => ({
+      ...currentForm,
+      [event.target.name]: event.target.value,
+    }));
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setIsSubmitting(true);
+    setStatus("");
+
+    try {
+      const response = await login(form);
+      localStorage.setItem("iuStoreUser", JSON.stringify(response.user));
+
+      if (response.user.role === "admin") {
+        navigate("/admin");
+        return;
+      }
+
+      setStatus(`Welcome back, ${response.user.name}`);
+    } catch (error) {
+      setStatus(error.message || "User login failed");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <main className="auth-page">
-      <form className="auth-form">
+      <form className="auth-form" onSubmit={handleSubmit}>
         <h1>Login</h1>
-        <input type="email" placeholder="Email" />
-        <input type="password" placeholder="Password" />
-        <button type="submit">Login</button>
+        <input
+          name="email"
+          onChange={handleChange}
+          placeholder="Email"
+          required
+          type="email"
+          value={form.email}
+        />
+        <input
+          name="password"
+          onChange={handleChange}
+          placeholder="Password"
+          required
+          type="password"
+          value={form.password}
+        />
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Logging in..." : "Login"}
+        </button>
+        {status && <p className="auth-form__status">{status}</p>}
       </form>
     </main>
   );

@@ -3,7 +3,7 @@ import "./Footer.css";
 function Footer() {
   return (
     <footer className="footer">
-      <p>Copyright 2026 IU. All rights reserved.</p>
+      <p>Copyright 2026 IU STORE. All rights reserved.</p>
     </footer>
   );
 }

@@ -10,7 +10,8 @@ export async function apiRequest(path, options = {}) {
   });
 
   if (!response.ok) {
-    throw new Error("API request failed");
+    const error = await response.json().catch(() => null);
+    throw new Error(error?.message || "API request failed");
   }
 
   return response.json();
