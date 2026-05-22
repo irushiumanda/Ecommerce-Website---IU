@@ -1,0 +1,12 @@
+.auth-page {
+  display: grid;
+  place-items: center;
+  padding: 3rem 1rem;
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 380px;
+  width: 100%;
+}

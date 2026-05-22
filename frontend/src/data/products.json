@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "name": "Classic Sneakers",
+    "description": "Comfortable sneakers for everyday wear.",
+    "price": 79.99,
+    "image": "/images/products/classic-sneakers.jpg"
+  },
+  {
+    "id": 2,
+    "name": "Canvas Backpack",
+    "description": "Durable backpack with room for daily essentials.",
+    "price": 49.99,
+    "image": "/images/products/canvas-backpack.jpg"
+  },
+  {
+    "id": 3,
+    "name": "Wireless Headphones",
+    "description": "Clear audio with a lightweight over-ear fit.",
+    "price": 119.99,
+    "image": "/images/products/wireless-headphones.jpg"
+  }
+]

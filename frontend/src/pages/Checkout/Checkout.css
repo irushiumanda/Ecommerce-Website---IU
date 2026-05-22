@@ -1,0 +1,7 @@
+.checkout {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0 auto;
+  max-width: 760px;
+  padding: 2rem;
+}

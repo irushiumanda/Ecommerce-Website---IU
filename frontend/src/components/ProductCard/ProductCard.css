@@ -1,0 +1,25 @@
+.product-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.product-card img {
+  aspect-ratio: 4 / 3;
+  background: #f3f4f6;
+  display: block;
+  object-fit: cover;
+  width: 100%;
+}
+
+.product-card__body {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+.product-card__body h3,
+.product-card__body p {
+  margin: 0;
+}

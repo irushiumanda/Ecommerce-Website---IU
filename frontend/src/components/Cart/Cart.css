@@ -1,0 +1,19 @@
+.cart {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.cart__list {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.cart__list li {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}

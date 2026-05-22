@@ -1,0 +1,22 @@
+.home {
+  display: grid;
+  gap: 2rem;
+}
+
+.home__hero {
+  background: #eff6ff;
+  padding: 4rem 2rem;
+  text-align: center;
+}
+
+.home__hero h1 {
+  font-size: 2.5rem;
+  margin: 0 0 0.75rem;
+}
+
+.home__grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  padding: 0 2rem;
+}
