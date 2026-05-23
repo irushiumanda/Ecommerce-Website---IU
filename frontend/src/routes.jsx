@@ -7,6 +7,7 @@ import Login from "./pages/Login/Login";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 import Register from "./pages/Register/Register";
 import AdminPanel from "./pages/AdminPanel/AdminPanel";
+import ProductFormPage from "./pages/AdminPanel/ProductFormPage";
 import Profile from "./pages/Profile/Profile";
 
 function AppRoutes() {
@@ -19,6 +20,8 @@ function AppRoutes() {
       <Route path="/login" element={<Login />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/admin" element={<AdminPanel />} />
+      <Route path="/admin/products/new" element={<ProductFormPage />} />
+      <Route path="/admin/products/:id/edit" element={<ProductFormPage />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/register" element={<Register />} />
     </Routes>
