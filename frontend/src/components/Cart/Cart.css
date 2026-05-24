@@ -24,6 +24,19 @@
 }
 
 .cart__actions {
+  align-items: center;
   display: flex;
   gap: 0.5rem;
+}
+
+.cart__quantity {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cart__quantity button {
+  height: 2.25rem;
+  padding: 0;
+  width: 2.25rem;
 }

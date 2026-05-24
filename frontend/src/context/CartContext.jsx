@@ -100,8 +100,45 @@ export function CartProvider({ children }) {
     setCartItems((items) => items.filter((item) => item.cartItemKey !== cartItemKey));
   }
 
+  function increaseCartItem(cartItemKey) {
+    const item = cartItems.find((cartItem) => cartItem.cartItemKey === cartItemKey);
+
+    if (!item || getAvailableStock(item, item.colorName, item.ukSize) <= 0) {
+      return false;
+    }
+
+    setCartItems((items) =>
+      items.map((cartItem) =>
+        cartItem.cartItemKey === cartItemKey
+          ? { ...cartItem, quantity: cartItem.quantity + 1 }
+          : cartItem
+      )
+    );
+
+    return true;
+  }
+
+  function decreaseCartItem(cartItemKey) {
+    setCartItems((items) =>
+      items
+        .map((item) =>
+          item.cartItemKey === cartItemKey
+            ? { ...item, quantity: item.quantity - 1 }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  }
+
   const value = useMemo(
-    () => ({ addToCart, cartItems, getAvailableStock, removeFromCart }),
+    () => ({
+      addToCart,
+      cartItems,
+      decreaseCartItem,
+      getAvailableStock,
+      increaseCartItem,
+      removeFromCart,
+    }),
     [cartItems]
   );
 

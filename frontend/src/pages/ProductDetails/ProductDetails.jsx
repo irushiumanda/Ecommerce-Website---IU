@@ -5,6 +5,10 @@ import fallbackProducts from "../../data/products.json";
 import { getProducts } from "../../services/productService";
 import "./ProductDetails.css";
 
+function getUkSizeNumber(size) {
+  return Number(String(size.ukSize).replace(/\D/g, "")) || 0;
+}
+
 function ProductDetails() {
   const { id } = useParams();
   const { addToCart, getAvailableStock } = useCart();
@@ -44,7 +48,9 @@ function ProductDetails() {
     : product.name;
   const selectedColorOption = product.colors?.find((color) => color.name === selectedColor);
   const availableSizes = selectedColorOption?.sizes?.length
-    ? selectedColorOption.sizes
+    ? [...selectedColorOption.sizes].sort((firstSize, secondSize) =>
+        getUkSizeNumber(firstSize) - getUkSizeNumber(secondSize)
+      )
     : selectedColorOption
       ? [{ stock: selectedColorOption.stock, ukSize: "UK size" }]
       : [];

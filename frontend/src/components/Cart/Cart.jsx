@@ -2,7 +2,7 @@ import { useCart } from "../../context/CartContext";
 import "./Cart.css";
 
 function Cart() {
-  const { cartItems, getAvailableStock, removeFromCart } = useCart();
+  const { cartItems, decreaseCartItem, getAvailableStock, increaseCartItem, removeFromCart } = useCart();
   const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
@@ -26,6 +26,24 @@ function Cart() {
                     {isOutOfStock && <p>Out of stock</p>}
                   </div>
                   <div className="cart__actions">
+                    <div className="cart__quantity">
+                      <button
+                        aria-label={`Decrease ${item.name} quantity`}
+                        type="button"
+                        onClick={() => decreaseCartItem(item.cartItemKey)}
+                      >
+                        -
+                      </button>
+                      <span>{item.quantity}</span>
+                      <button
+                        aria-label={`Increase ${item.name} quantity`}
+                        disabled={availableStock <= 0}
+                        type="button"
+                        onClick={() => increaseCartItem(item.cartItemKey)}
+                      >
+                        +
+                      </button>
+                    </div>
                     {isOutOfStock && <button type="button">Add to wishlist</button>}
                     <button type="button" onClick={() => removeFromCart(item.cartItemKey)}>
                       Remove
