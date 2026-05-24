@@ -59,12 +59,15 @@ function AdminPanel() {
               <div>
                 <h3>{product.name}</h3>
                 <p>{product.productCode}</p>
-                <strong>${Number(product.price).toFixed(2)}</strong>
+                <strong>LKR {Number(product.price).toFixed(2)}</strong>
                 <p>{product.status}</p>
                 <ul>
                   {product.colors?.map((color) => (
                     <li key={color.name}>
-                      {color.name}: {color.stock}
+                      {color.name}:{" "}
+                      {color.sizes?.length
+                        ? color.sizes.map((size) => `${size.ukSize} (${size.stock})`).join(", ")
+                        : color.stock}
                     </li>
                   ))}
                 </ul>

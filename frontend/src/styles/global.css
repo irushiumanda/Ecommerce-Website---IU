@@ -36,6 +36,16 @@ button:hover {
   color: var(--color-black);
 }
 
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+button:disabled:hover {
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
 input,
 select,
 textarea {

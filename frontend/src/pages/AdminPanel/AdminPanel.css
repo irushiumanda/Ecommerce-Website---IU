@@ -88,7 +88,18 @@
 .admin-product-form__color {
   display: grid;
   gap: 0.75rem;
-  grid-template-columns: minmax(0, 1fr) minmax(120px, 180px) auto;
+  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr) auto;
+}
+
+.admin-product-form__sizes {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.admin-product-form__size {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(120px, 160px) minmax(100px, 140px) auto;
 }
 
 .admin-product-form__actions {
@@ -157,6 +168,10 @@
   }
 
   .admin-product-form__color {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-product-form__size {
     grid-template-columns: 1fr;
   }
 }

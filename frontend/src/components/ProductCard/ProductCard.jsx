@@ -1,23 +1,20 @@
 import { Link } from "react-router-dom";
-import { useCart } from "../../context/CartContext";
 import "./ProductCard.css";
 
 function ProductCard({ product }) {
-  const { addToCart } = useCart();
+  const productTitle = product.productCode
+    ? `${product.name} (${product.productCode})`
+    : product.name;
 
   return (
     <article className="product-card">
       <img src={product.image} alt={product.name} />
       <div className="product-card__body">
-        <h3>{product.name}</h3>
-        {product.productCode && <span>{product.productCode}</span>}
+        <h3>{productTitle}</h3>
         <p>{product.description}</p>
-        <strong>${product.price}</strong>
+        <strong>LKR {Number(product.price).toFixed(2)}</strong>
         <div className="product-card__actions">
           <Link to={`/products/${product.id}`}>View details</Link>
-          <button type="button" onClick={() => addToCart(product)}>
-            Add to cart
-          </button>
         </div>
       </div>
     </article>

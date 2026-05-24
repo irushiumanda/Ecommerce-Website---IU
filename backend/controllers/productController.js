@@ -14,6 +14,7 @@ function normalizeProduct(product) {
     name: product.name,
     price: product.price,
     productCode: product.productCode,
+    sizeChartImage: product.sizeChartImage || "",
     status: product.status,
   };
 }
@@ -23,6 +24,14 @@ function buildProductPayload(body) {
     ? body.colors
         .map((color) => ({
           name: String(color.name || "").trim(),
+          sizes: Array.isArray(color.sizes)
+            ? color.sizes
+                .map((size) => ({
+                  stock: Number(size.stock) || 0,
+                  ukSize: String(size.ukSize || "").trim(),
+                }))
+                .filter((size) => size.ukSize)
+            : [],
           stock: Number(color.stock) || 0,
         }))
         .filter((color) => color.name)
@@ -39,6 +48,7 @@ function buildProductPayload(body) {
     name: String(body.name || "").trim(),
     price: Number(body.price),
     productCode: String(body.productCode || "").trim(),
+    sizeChartImage: String(body.sizeChartImage || "").trim(),
     status: body.status || "Available",
   };
 }
@@ -62,6 +72,14 @@ function validateProductPayload(payload) {
 
   if (payload.colors.length === 0) {
     return "Please add at least one available colour";
+  }
+
+  if (payload.colors.some((color) => color.sizes.length === 0)) {
+    return "Please add at least one UK size for each colour";
+  }
+
+  if (!payload.sizeChartImage) {
+    return "Please add a size chart image";
   }
 
   return "";

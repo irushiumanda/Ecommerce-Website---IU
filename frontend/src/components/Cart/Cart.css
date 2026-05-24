@@ -15,5 +15,15 @@
 .cart__list li {
   align-items: center;
   display: flex;
+  gap: 1rem;
   justify-content: space-between;
+}
+
+.cart__list p {
+  margin: 0.25rem 0 0;
+}
+
+.cart__actions {
+  display: flex;
+  gap: 0.5rem;
 }

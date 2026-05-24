@@ -8,16 +8,18 @@ import {
 import "./AdminPanel.css";
 
 const EMPTY_PRODUCT = {
-  colors: [{ name: "", stock: "" }],
+  colors: [{ name: "", sizes: [{ stock: "", ukSize: "" }] }],
   description: "",
   images: [],
   name: "",
   price: "",
   productCode: "",
+  sizeChartImage: "",
   status: "Available",
 };
 
 const PRODUCT_STATUSES = ["Available", "Unavailable", "Out of Stock"];
+const UK_SIZE_OPTIONS = ["UK 4", "UK 6", "UK 8", "UK 10", "UK 12", "UK 14", "UK 16", "UK 18", "UK 20", "UK 22"];
 
 function ProductFormPage() {
   const user = JSON.parse(localStorage.getItem("iuStoreUser") || "null");
@@ -43,12 +45,20 @@ function ProductFormPage() {
     try {
       const product = await getProduct(id);
       setForm({
-        colors: product.colors?.length ? product.colors : [{ name: "", stock: "" }],
+        colors: product.colors?.length
+          ? product.colors.map((color) => ({
+              name: color.name || "",
+              sizes: color.sizes?.length
+                ? color.sizes
+                : [{ stock: color.stock || "", ukSize: "" }],
+            }))
+          : [{ name: "", sizes: [{ stock: "", ukSize: "" }] }],
         description: product.description || "",
         images: product.images || [],
         name: product.name || "",
         price: product.price || "",
         productCode: product.productCode || "",
+        sizeChartImage: product.sizeChartImage || "",
         status: product.status || "Available",
       });
     } catch (error) {
@@ -77,7 +87,7 @@ function ProductFormPage() {
   function addColor() {
     setForm((currentForm) => ({
       ...currentForm,
-      colors: [...currentForm.colors, { name: "", stock: "" }],
+      colors: [...currentForm.colors, { name: "", sizes: [{ stock: "", ukSize: "" }] }],
     }));
   }
 
@@ -85,6 +95,44 @@ function ProductFormPage() {
     setForm((currentForm) => ({
       ...currentForm,
       colors: currentForm.colors.filter((_, colorIndex) => colorIndex !== index),
+    }));
+  }
+
+  function handleSizeChange(colorIndex, sizeIndex, field, value) {
+    setForm((currentForm) => ({
+      ...currentForm,
+      colors: currentForm.colors.map((color, currentColorIndex) =>
+        currentColorIndex === colorIndex
+          ? {
+              ...color,
+              sizes: color.sizes.map((size, currentSizeIndex) =>
+                currentSizeIndex === sizeIndex ? { ...size, [field]: value } : size
+              ),
+            }
+          : color
+      ),
+    }));
+  }
+
+  function addSize(colorIndex) {
+    setForm((currentForm) => ({
+      ...currentForm,
+      colors: currentForm.colors.map((color, currentColorIndex) =>
+        currentColorIndex === colorIndex
+          ? { ...color, sizes: [...color.sizes, { stock: "", ukSize: "" }] }
+          : color
+      ),
+    }));
+  }
+
+  function removeSize(colorIndex, sizeIndex) {
+    setForm((currentForm) => ({
+      ...currentForm,
+      colors: currentForm.colors.map((color, currentColorIndex) =>
+        currentColorIndex === colorIndex
+          ? { ...color, sizes: color.sizes.filter((_, currentSizeIndex) => currentSizeIndex !== sizeIndex) }
+          : color
+      ),
     }));
   }
 
@@ -108,6 +156,23 @@ function ProductFormPage() {
     });
   }
 
+  function handleSizeChartChange(event) {
+    const file = event.target.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setForm((currentForm) => ({
+        ...currentForm,
+        sizeChartImage: reader.result,
+      }));
+    };
+    reader.readAsDataURL(file);
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setIsSubmitting(true);
@@ -117,7 +182,11 @@ function ProductFormPage() {
       ...form,
       colors: form.colors.map((color) => ({
         name: color.name,
-        stock: Number(color.stock) || 0,
+        sizes: color.sizes.map((size) => ({
+          stock: Number(size.stock) || 0,
+          ukSize: size.ukSize,
+        })),
+        stock: color.sizes.reduce((sum, size) => sum + (Number(size.stock) || 0), 0),
       })),
       price: Number(form.price),
     };
@@ -193,8 +262,18 @@ function ProductFormPage() {
             ))}
           </div>
 
+          <label className="admin-product-form__file">
+            Size Chart Image
+            <input accept="image/*" onChange={handleSizeChartChange} type="file" />
+          </label>
+          {form.sizeChartImage && (
+            <div className="admin-product-form__images">
+              <img alt={`${form.name || "Product"} size chart`} src={form.sizeChartImage} />
+            </div>
+          )}
+
           <div className="admin-product-form__colors">
-            <h3>Available Colours</h3>
+            <h3>Available Colours and UK Sizes</h3>
             {form.colors.map((color, index) => (
               <div className="admin-product-form__color" key={index}>
                 <input
@@ -203,17 +282,43 @@ function ProductFormPage() {
                   required
                   value={color.name}
                 />
-                <input
-                  min="0"
-                  onChange={(event) => handleColorChange(index, "stock", event.target.value)}
-                  placeholder="Total items"
-                  required
-                  type="number"
-                  value={color.stock}
-                />
+                <div className="admin-product-form__sizes">
+                  {color.sizes.map((size, sizeIndex) => (
+                    <div className="admin-product-form__size" key={sizeIndex}>
+                      <select
+                        onChange={(event) => handleSizeChange(index, sizeIndex, "ukSize", event.target.value)}
+                        required
+                        value={size.ukSize}
+                      >
+                        <option value="">UK size</option>
+                        {UK_SIZE_OPTIONS.map((ukSize) => (
+                          <option key={ukSize} value={ukSize}>
+                            {ukSize}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        min="0"
+                        onChange={(event) => handleSizeChange(index, sizeIndex, "stock", event.target.value)}
+                        placeholder="Items"
+                        required
+                        type="number"
+                        value={size.stock}
+                      />
+                      {color.sizes.length > 1 && (
+                        <button type="button" onClick={() => removeSize(index, sizeIndex)}>
+                          Remove Size
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  <button type="button" onClick={() => addSize(index)}>
+                    Add UK Size
+                  </button>
+                </div>
                 {form.colors.length > 1 && (
                   <button type="button" onClick={() => removeColor(index)}>
-                    Remove
+                    Remove Colour
                   </button>
                 )}
               </div>

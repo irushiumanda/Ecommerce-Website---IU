@@ -2,7 +2,7 @@ import { useCart } from "../../context/CartContext";
 import "./Cart.css";
 
 function Cart() {
-  const { cartItems, removeFromCart } = useCart();
+  const { cartItems, getAvailableStock, removeFromCart } = useCart();
   const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
@@ -13,18 +13,29 @@ function Cart() {
       ) : (
         <>
           <ul className="cart__list">
-            {cartItems.map((item) => (
-              <li key={item.id}>
-                <span>
-                  {item.name} x {item.quantity}
-                </span>
-                <button type="button" onClick={() => removeFromCart(item.id)}>
-                  Remove
-                </button>
-              </li>
-            ))}
+            {cartItems.map((item) => {
+              const availableStock = getAvailableStock(item, item.colorName, item.ukSize);
+              const isOutOfStock = availableStock <= 0;
+
+              return (
+                <li key={item.cartItemKey}>
+                  <div>
+                    <span>
+                      {item.name} ({item.colorName}, {item.ukSize}) x {item.quantity}
+                    </span>
+                    {isOutOfStock && <p>Out of stock</p>}
+                  </div>
+                  <div className="cart__actions">
+                    {isOutOfStock && <button type="button">Add to wishlist</button>}
+                    <button type="button" onClick={() => removeFromCart(item.cartItemKey)}>
+                      Remove
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
-          <strong>Total: ${total.toFixed(2)}</strong>
+          <strong>Total: LKR {total.toFixed(2)}</strong>
         </>
       )}
     </section>
