@@ -5,6 +5,9 @@ import fallbackProducts from "../../data/products.json";
 import { getProducts } from "../../services/productService";
 import "./ProductDetails.css";
 
+const MAGNIFIER_SIZE = 160;
+const MAGNIFIER_ZOOM = 2;
+
 function getUkSizeNumber(size) {
   return Number(String(size.ukSize).replace(/\D/g, "")) || 0;
 }
@@ -17,6 +20,15 @@ function ProductDetails() {
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
   const [isSizeChartOpen, setIsSizeChartOpen] = useState(false);
+  const [magnifier, setMagnifier] = useState({
+    backgroundX: 0,
+    backgroundY: 0,
+    backgroundHeight: 0,
+    backgroundWidth: 0,
+    isVisible: false,
+    x: 0,
+    y: 0,
+  });
   const [message, setMessage] = useState("");
   const product = products.find((item) => String(item.id) === String(id));
 
@@ -63,9 +75,43 @@ function ProductDetails() {
     setMessage(wasAdded ? "Item added to cart." : "Out of stock");
   }
 
+  function handleImagePointerMove(event) {
+    const imageBounds = event.currentTarget.getBoundingClientRect();
+    const x = Math.min(Math.max(event.clientX - imageBounds.left, 0), imageBounds.width);
+    const y = Math.min(Math.max(event.clientY - imageBounds.top, 0), imageBounds.height);
+
+    setMagnifier({
+      backgroundHeight: imageBounds.height * MAGNIFIER_ZOOM,
+      backgroundWidth: imageBounds.width * MAGNIFIER_ZOOM,
+      backgroundX: x * MAGNIFIER_ZOOM - MAGNIFIER_SIZE / 2,
+      backgroundY: y * MAGNIFIER_ZOOM - MAGNIFIER_SIZE / 2,
+      isVisible: true,
+      x,
+      y,
+    });
+  }
+
   return (
     <main className="product-details">
-      <img src={product.image} alt={product.name} />
+      <div
+        className="product-details__image-zoom"
+        onMouseMove={handleImagePointerMove}
+        onMouseLeave={() => setMagnifier((currentMagnifier) => ({ ...currentMagnifier, isVisible: false }))}
+      >
+        <img className="product-details__image" src={product.image} alt={product.name} />
+        {magnifier.isVisible && (
+          <div
+            className="product-details__magnifier"
+            style={{
+              backgroundImage: `url(${product.image})`,
+              backgroundPosition: `-${magnifier.backgroundX}px -${magnifier.backgroundY}px`,
+              backgroundSize: `${magnifier.backgroundWidth}px ${magnifier.backgroundHeight}px`,
+              left: `${magnifier.x}px`,
+              top: `${magnifier.y}px`,
+            }}
+          />
+        )}
+      </div>
       <section>
         <h1>{productTitle}</h1>
         {product.productCode && <p>Code: {product.productCode}</p>}
