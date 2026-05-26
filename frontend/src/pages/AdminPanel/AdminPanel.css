@@ -33,6 +33,14 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
+.admin-panel__toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
 .admin-action-card {
   border: 1px solid var(--color-border);
   color: var(--color-black);
@@ -50,6 +58,31 @@
 .admin-action-card h2,
 .admin-action-card p {
   margin: 0;
+}
+
+.admin-panel__back,
+.admin-panel__primary-link {
+  border: 1px solid var(--color-border);
+  color: var(--color-black);
+  display: inline-block;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.admin-panel__primary-link {
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+.admin-panel__back:hover {
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+.admin-panel__primary-link:hover {
+  background: var(--color-white);
+  color: var(--color-black);
 }
 
 .admin-product-form {
@@ -177,6 +210,30 @@
   padding: 0.75rem 1rem;
 }
 
+.admin-purchase-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-purchase-card {
+  border: 1px solid var(--color-border);
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(180px, 1fr) auto auto;
+  padding: 1rem;
+}
+
+.admin-purchase-card h3,
+.admin-purchase-card p {
+  margin: 0;
+}
+
+.admin-purchase-card ul {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
 @media (max-width: 640px) {
   .admin-panel {
     padding: 1rem;
@@ -187,6 +244,10 @@
   }
 
   .admin-product-form__size {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-purchase-card {
     grid-template-columns: 1fr;
   }
 }

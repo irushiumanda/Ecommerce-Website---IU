@@ -197,7 +197,7 @@ function ProductFormPage() {
         : await createProduct(payload);
 
       setStatus(response.message);
-      setTimeout(() => navigate("/admin"), 900);
+      setTimeout(() => navigate("/admin/items"), 900);
     } catch (error) {
       setStatus(error.message || "Product save failed");
     } finally {
@@ -332,7 +332,7 @@ function ProductFormPage() {
             <button type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Saving..." : isEditing ? "Update Product" : "Add Product"}
             </button>
-            <Link className="admin-product-form__cancel" to="/admin">
+            <Link className="admin-product-form__cancel" to="/admin/items">
               Cancel
             </Link>
           </div>
