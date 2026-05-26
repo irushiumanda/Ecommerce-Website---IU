@@ -1,16 +1,24 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { getProducts } from "../../services/productService";
+import {
+  getSiteSettings,
+  updateSiteSettings,
+} from "../../services/siteSettingsService";
 import "./AdminPanel.css";
 
 function AdminPanel() {
   const user = JSON.parse(localStorage.getItem("iuStoreUser") || "null");
+  const [homeHeroImage, setHomeHeroImage] = useState("");
   const [products, setProducts] = useState([]);
+  const [settingsStatus, setSettingsStatus] = useState("");
   const [status, setStatus] = useState("");
+  const [isSavingSettings, setIsSavingSettings] = useState(false);
 
   useEffect(() => {
     if (user?.role === "admin") {
       loadProducts();
+      loadSiteSettings();
     }
   }, [user?.role]);
 
@@ -24,6 +32,45 @@ function AdminPanel() {
       setProducts(response);
     } catch (error) {
       setStatus(error.message || "Products could not be loaded");
+    }
+  }
+
+  async function loadSiteSettings() {
+    try {
+      const settings = await getSiteSettings();
+      setHomeHeroImage(settings.homeHeroImage || "");
+    } catch (error) {
+      setSettingsStatus(error.message || "Home page settings could not be loaded");
+    }
+  }
+
+  function handleHomeImageChange(event) {
+    const file = event.target.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setHomeHeroImage(reader.result);
+      setSettingsStatus("");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function handleSettingsSubmit(event) {
+    event.preventDefault();
+    setIsSavingSettings(true);
+    setSettingsStatus("");
+
+    try {
+      const response = await updateSiteSettings({ homeHeroImage });
+      setSettingsStatus(response.message);
+    } catch (error) {
+      setSettingsStatus(error.message || "Home page image could not be saved");
+    } finally {
+      setIsSavingSettings(false);
     }
   }
 
@@ -47,6 +94,27 @@ function AdminPanel() {
           <h2>Users</h2>
           <p>Review registered customer accounts.</p>
         </article>
+      </section>
+
+      <section className="admin-panel__section">
+        <h2>Home Page</h2>
+        <form className="admin-home-form" onSubmit={handleSettingsSubmit}>
+          <label className="admin-product-form__file">
+            Full Screen Home Image
+            <input accept="image/*" onChange={handleHomeImageChange} type="file" />
+          </label>
+          {homeHeroImage && (
+            <img
+              alt="Home page full screen preview"
+              className="admin-home-form__preview"
+              src={homeHeroImage}
+            />
+          )}
+          <button disabled={isSavingSettings || !homeHeroImage} type="submit">
+            {isSavingSettings ? "Saving..." : "Save Home Image"}
+          </button>
+          {settingsStatus && <p className="admin-product-form__status">{settingsStatus}</p>}
+        </form>
       </section>
 
       <section className="admin-panel__section">

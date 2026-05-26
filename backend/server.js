@@ -6,6 +6,7 @@ const seedAdmin = require("./config/seedAdmin");
 const productRoutes = require("./routes/productRoutes");
 const userRoutes = require("./routes/userRoutes");
 const orderRoutes = require("./routes/orderRoutes");
+const siteSettingsRoutes = require("./routes/siteSettingsRoutes");
 
 dotenv.config();
 
@@ -18,6 +19,7 @@ app.use(express.json({ limit: "10mb" }));
 app.use("/api/products", productRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/site-settings", siteSettingsRoutes);
 
 app.get("/", (req, res) => {
   res.send("Ecommerce API is running");

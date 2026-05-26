@@ -60,6 +60,21 @@
   padding: 1.5rem;
 }
 
+.admin-home-form {
+  border: 1px solid var(--color-border);
+  display: grid;
+  gap: 1rem;
+  max-width: 760px;
+  padding: 1.5rem;
+}
+
+.admin-home-form__preview {
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--color-border);
+  object-fit: cover;
+  width: 100%;
+}
+
 .admin-product-form h2,
 .admin-product-form h3 {
   margin: 0;

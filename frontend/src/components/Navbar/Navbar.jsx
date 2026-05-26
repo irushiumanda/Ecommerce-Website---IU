@@ -7,6 +7,7 @@ function Navbar() {
   const navigate = useNavigate();
   const { logout, user } = useAuth();
   const { cartItems } = useCart();
+  const isAdmin = user?.role === "admin";
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   function handleLogout() {
@@ -23,13 +24,15 @@ function Navbar() {
       <nav className="navbar__links">
         <NavLink to="/">Home</NavLink>
         <NavLink to="/products">Products</NavLink>
-        <NavLink className="navbar__cart" to="/checkout">
-          Cart
-          {cartCount > 0 && <span>{cartCount}</span>}
-        </NavLink>
+        {!isAdmin && (
+          <NavLink className="navbar__cart" to="/checkout">
+            Cart
+            {cartCount > 0 && <span>{cartCount}</span>}
+          </NavLink>
+        )}
         {user ? (
           <>
-            {user.role === "admin" ? (
+            {isAdmin ? (
               <NavLink to="/admin">Admin Panel</NavLink>
             ) : (
               <NavLink to="/profile">Profile</NavLink>
