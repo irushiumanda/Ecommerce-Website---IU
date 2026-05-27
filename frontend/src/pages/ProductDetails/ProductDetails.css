@@ -42,6 +42,17 @@
 .product-details__field {
   display: grid;
   gap: 0.5rem;
+  width: min(100%, 18rem);
+}
+
+.product-details__field select {
+  width: 100%;
+}
+
+.product-details section > button {
+  justify-self: start;
+  min-width: 10rem;
+  width: fit-content;
 }
 
 .product-details__stock,
