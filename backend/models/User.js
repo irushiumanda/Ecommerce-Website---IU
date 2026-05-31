@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema(
     password: { required: true, type: String },
     address: { default: "", type: String },
     city: { default: "", type: String },
+    googleId: { default: "", type: String },
     mobile: { default: "", type: String },
     profileImage: { default: "", type: String },
     province: { default: "", type: String },

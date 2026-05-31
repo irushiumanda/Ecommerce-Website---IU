@@ -1,5 +1,8 @@
+const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/User");
 const { hashPassword } = require("../utils/password");
+
+const googleClient = new OAuth2Client();
 
 const PROVINCES = [
   "Western",
@@ -29,6 +32,28 @@ function publicUser(user) {
     province: user.province,
     role: user.role,
   };
+}
+
+function makeGeneratedPassword(seed) {
+  return hashPassword(`google:${seed}:${Date.now()}`);
+}
+
+async function verifyGoogleToken(idToken) {
+  if (!process.env.GOOGLE_CLIENT_ID) {
+    throw new Error("GOOGLE_CLIENT_ID is not configured");
+  }
+
+  const ticket = await googleClient.verifyIdToken({
+    audience: process.env.GOOGLE_CLIENT_ID,
+    idToken,
+  });
+  const profile = ticket.getPayload();
+
+  if (!profile?.email || !profile.email_verified) {
+    throw new Error("Google account email is not verified");
+  }
+
+  return profile;
 }
 
 async function registerUser(req, res) {
@@ -101,6 +126,52 @@ async function loginAdmin(req, res) {
   }
 
   res.json({ message: "Admin logged in", user: publicUser(user) });
+}
+
+async function loginWithGoogle(req, res) {
+  try {
+    const { credential } = req.body;
+
+    if (!credential) {
+      return res.status(400).json({ message: "Google credential is required" });
+    }
+
+    const profile = await verifyGoogleToken(credential);
+    const normalizedEmail = normalizeEmail(profile.email);
+    let user = await User.findOne({ email: normalizedEmail });
+
+    if (user) {
+      let shouldSave = false;
+
+      if (!user.googleId) {
+        user.googleId = profile.sub;
+        shouldSave = true;
+      }
+
+      if (!user.profileImage && profile.picture) {
+        user.profileImage = profile.picture;
+        shouldSave = true;
+      }
+
+      if (shouldSave) {
+        await user.save();
+      }
+    } else {
+      user = await User.create({
+        email: normalizedEmail,
+        googleId: profile.sub,
+        name: profile.name || normalizedEmail.split("@")[0],
+        password: makeGeneratedPassword(profile.sub),
+        profileImage: profile.picture || "",
+        role: "user",
+      });
+    }
+
+    res.json({ message: "Google login successful", user: publicUser(user) });
+  } catch (error) {
+    console.error("Google login failed", error);
+    res.status(401).json({ message: "Google login failed. Please try again." });
+  }
 }
 
 async function updateUserProfile(req, res) {
@@ -185,6 +256,7 @@ module.exports = {
   changePassword,
   forgotPassword,
   loginAdmin,
+  loginWithGoogle,
   loginUser,
   registerUser,
   updateUserProfile,

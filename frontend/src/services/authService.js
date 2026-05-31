@@ -7,6 +7,13 @@ export function login(credentials) {
   });
 }
 
+export function googleLogin(credential) {
+  return apiRequest("/users/google-login", {
+    body: JSON.stringify({ credential }),
+    method: "POST",
+  });
+}
+
 export function forgotPassword(details) {
   return apiRequest("/users/forgot-password", {
     body: JSON.stringify(details),
