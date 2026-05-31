@@ -1,7 +1,10 @@
 .footer {
   background: var(--color-black);
   color: var(--color-white);
-  margin-top: 3rem;
   padding: 1.5rem;
   text-align: center;
+}
+
+.footer p {
+  margin: 0;
 }

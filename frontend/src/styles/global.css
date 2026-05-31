@@ -2,6 +2,12 @@
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
 :root {
   --color-black: #000000;
   --color-white: #ffffff;
@@ -13,6 +19,22 @@ body {
   color: var(--color-black);
   font-family: Arial, sans-serif;
   margin: 0;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.app__content > main {
+  flex: 1;
 }
 
 button,

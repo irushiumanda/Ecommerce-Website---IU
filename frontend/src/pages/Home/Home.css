@@ -9,14 +9,22 @@
 .home__hero {
   align-items: center;
   background: linear-gradient(120deg, #111111, #424242);
-  background-position: center;
-  background-size: cover;
   color: var(--color-white);
   display: flex;
   justify-content: space-between;
   min-height: calc(100vh - 72px);
+  overflow: hidden;
   padding: 4rem 6vw;
   position: relative;
+}
+
+.home__hero-image {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  object-position: center;
+  position: absolute;
+  width: 100%;
 }
 
 .home__hero::before {
@@ -24,12 +32,13 @@
   content: "";
   inset: 0;
   position: absolute;
+  z-index: 1;
 }
 
 .home__hero-content,
 .home__shop-button {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .home__hero h1 {

@@ -6,9 +6,13 @@ import { AuthProvider } from "./context/AuthContext";
 function App() {
   return (
     <AuthProvider>
-      <Navbar />
-      <AppRoutes />
-      <Footer />
+      <div className="app">
+        <Navbar />
+        <div className="app__content">
+          <AppRoutes />
+        </div>
+        <Footer />
+      </div>
     </AuthProvider>
   );
 }
