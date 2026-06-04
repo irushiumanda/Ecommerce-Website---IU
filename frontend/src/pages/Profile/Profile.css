@@ -75,3 +75,64 @@
   background: var(--color-black);
   color: var(--color-white);
 }
+
+.profile-orders {
+  border: 1px solid var(--color-border);
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.profile-orders h2,
+.profile-orders__card h3,
+.profile-orders__card p {
+  margin: 0;
+}
+
+.profile-orders__list {
+  display: grid;
+  gap: 1rem;
+}
+
+.profile-orders__card {
+  border: 1px solid var(--color-border);
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.profile-orders__card-header,
+.profile-orders__footer,
+.profile-orders__card li {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.profile-orders__card ul {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.profile-orders__card li {
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .profile-page {
+    padding: 1rem;
+  }
+
+  .profile-page__header,
+  .profile-orders__card-header,
+  .profile-orders__footer,
+  .profile-orders__card li {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

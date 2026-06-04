@@ -25,7 +25,7 @@ function Navbar() {
         <NavLink to="/">Home</NavLink>
         <NavLink to="/products">Products</NavLink>
         {!isAdmin && (
-          <NavLink className="navbar__cart" to="/checkout">
+          <NavLink className="navbar__cart" to="/cart">
             Cart
             {cartCount > 0 && <span>{cartCount}</span>}
           </NavLink>

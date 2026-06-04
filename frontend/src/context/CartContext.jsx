@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { useAuth } from "./AuthContext";
 
 const CartContext = createContext(null);
 const CART_HOLD_MS = 48 * 60 * 60 * 1000;
-const CART_STORAGE_KEY = "iuStoreCart";
+const CART_STORAGE_PREFIX = "iuStoreCart";
 
 function isCartItemActive(item) {
   return Date.now() - item.addedAt < CART_HOLD_MS;
@@ -12,9 +13,17 @@ function getCartItemKey(productId, colorName, ukSize) {
   return `${productId}-${colorName}-${ukSize}`;
 }
 
-function loadCartItems() {
+function getCartStorageKey(user) {
+  return user?.id ? `${CART_STORAGE_PREFIX}:${user.id}` : "";
+}
+
+function loadCartItems(storageKey) {
+  if (!storageKey) {
+    return [];
+  }
+
   try {
-    const storedItems = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
+    const storedItems = JSON.parse(localStorage.getItem(storageKey) || "[]");
     return Array.isArray(storedItems) ? storedItems.filter(isCartItemActive) : [];
   } catch {
     return [];
@@ -22,7 +31,17 @@ function loadCartItems() {
 }
 
 export function CartProvider({ children }) {
-  const [cartItems, setCartItems] = useState(loadCartItems);
+  const { user } = useAuth();
+  const cartStorageKey = getCartStorageKey(user);
+  const [cartItems, setCartItems] = useState(() => loadCartItems(cartStorageKey));
+  const [checkoutItemKeys, setCheckoutItemKeys] = useState([]);
+  const [loadedCartStorageKey, setLoadedCartStorageKey] = useState(cartStorageKey);
+
+  useEffect(() => {
+    setLoadedCartStorageKey(cartStorageKey);
+    setCartItems(loadCartItems(cartStorageKey));
+    setCheckoutItemKeys([]);
+  }, [cartStorageKey]);
 
   useEffect(() => {
     const cleanupExpiredItems = () => {
@@ -36,8 +55,10 @@ export function CartProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
-  }, [cartItems]);
+    if (cartStorageKey && loadedCartStorageKey === cartStorageKey) {
+      localStorage.setItem(cartStorageKey, JSON.stringify(cartItems));
+    }
+  }, [cartItems, cartStorageKey, loadedCartStorageKey]);
 
   function getReservedQuantity(productId, colorName, ukSize) {
     return cartItems
@@ -66,7 +87,7 @@ export function CartProvider({ children }) {
   function addToCart(product, colorName, ukSize) {
     const availableStock = getAvailableStock(product, colorName, ukSize);
 
-    if (!colorName || !ukSize || availableStock <= 0) {
+    if (!cartStorageKey || !colorName || !ukSize || availableStock <= 0) {
       return false;
     }
 
@@ -98,6 +119,12 @@ export function CartProvider({ children }) {
 
   function removeFromCart(cartItemKey) {
     setCartItems((items) => items.filter((item) => item.cartItemKey !== cartItemKey));
+    setCheckoutItemKeys((keys) => keys.filter((key) => key !== cartItemKey));
+  }
+
+  function removeCartItems(cartItemKeys) {
+    setCartItems((items) => items.filter((item) => !cartItemKeys.includes(item.cartItemKey)));
+    setCheckoutItemKeys((keys) => keys.filter((key) => !cartItemKeys.includes(key)));
   }
 
   function increaseCartItem(cartItemKey) {
@@ -130,16 +157,29 @@ export function CartProvider({ children }) {
     );
   }
 
+  function setCheckoutItems(cartItemKeys) {
+    const availableKeys = new Set(cartItems.map((item) => item.cartItemKey));
+    setCheckoutItemKeys(cartItemKeys.filter((key) => availableKeys.has(key)));
+  }
+
+  const checkoutItems = useMemo(
+    () => cartItems.filter((item) => checkoutItemKeys.includes(item.cartItemKey)),
+    [cartItems, checkoutItemKeys]
+  );
+
   const value = useMemo(
     () => ({
       addToCart,
       cartItems,
+      checkoutItems,
       decreaseCartItem,
       getAvailableStock,
       increaseCartItem,
+      removeCartItems,
       removeFromCart,
+      setCheckoutItems,
     }),
-    [cartItems]
+    [cartItems, checkoutItems]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

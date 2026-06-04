@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { changePassword, updateProfile } from "../../services/authService";
+import { cancelOrder, getOrders } from "../../services/orderService";
 import "./Profile.css";
 
 const PROVINCES = [
@@ -27,8 +28,17 @@ function Profile() {
     province: user?.province || "",
   });
   const [passwords, setPasswords] = useState({ currentPassword: "", newPassword: "" });
+  const [orders, setOrders] = useState([]);
+  const [ordersStatus, setOrdersStatus] = useState("");
+  const [cancellingOrderId, setCancellingOrderId] = useState("");
   const [profileStatus, setProfileStatus] = useState("");
   const [passwordStatus, setPasswordStatus] = useState("");
+
+  useEffect(() => {
+    if (user?.id && user.role !== "admin") {
+      loadOrders();
+    }
+  }, [user?.id, user?.role]);
 
   if (!user) {
     return <Navigate to="/login" replace />;
@@ -86,6 +96,35 @@ function Profile() {
       setProfileStatus("Profile updated successfully");
     } catch (error) {
       setProfileStatus(error.message || "Profile update failed");
+    }
+  }
+
+  async function loadOrders() {
+    setOrdersStatus("");
+
+    try {
+      const response = await getOrders(user.id);
+      setOrders(response);
+    } catch (error) {
+      setOrdersStatus(error.message || "Purchases could not be loaded");
+    }
+  }
+
+  async function handleCancelOrder(orderId) {
+    setOrdersStatus("");
+    setCancellingOrderId(orderId);
+
+    try {
+      const updatedOrder = await cancelOrder(orderId, user.id);
+      setOrders((currentOrders) =>
+        currentOrders.map((order) =>
+          (order._id || order.id) === orderId ? updatedOrder : order
+        )
+      );
+    } catch (error) {
+      setOrdersStatus(error.message || "Order could not be cancelled");
+    } finally {
+      setCancellingOrderId("");
     }
   }
 
@@ -159,6 +198,56 @@ function Profile() {
         <button type="submit">Save Profile</button>
         {profileStatus && <p className="profile-form__status">{profileStatus}</p>}
       </form>
+
+      <section className="profile-orders">
+        <h2>Purchased Items</h2>
+        {ordersStatus && <p className="profile-form__status">{ordersStatus}</p>}
+        {!ordersStatus && orders.length === 0 && (
+          <p className="profile-form__status">No purchases yet.</p>
+        )}
+        <div className="profile-orders__list">
+          {orders.map((order) => {
+            const orderId = order._id || order.id;
+            const canCancel = (order.status || "pending") === "pending";
+
+            return (
+              <article className="profile-orders__card" key={orderId}>
+                <div className="profile-orders__card-header">
+                  <div>
+                    <h3>Order {String(orderId).slice(-8)}</h3>
+                    <p>{order.createdAt ? new Date(order.createdAt).toLocaleString() : "New order"}</p>
+                  </div>
+                  <strong>{order.status || "pending"}</strong>
+                </div>
+                <ul>
+                  {order.items?.map((item, index) => (
+                    <li key={`${item.product}-${index}`}>
+                      <span>
+                        {item.product}
+                        {item.colorName && ` (${item.colorName}, ${item.ukSize})`} x {item.quantity}
+                      </span>
+                      <strong>LKR {Number((item.price || 0) * (item.quantity || 0)).toFixed(2)}</strong>
+                    </li>
+                  ))}
+                </ul>
+                <div className="profile-orders__footer">
+                  <strong>LKR {Number(order.total || 0).toFixed(2)}</strong>
+                  {canCancel && (
+                    <button
+                      className="profile-form__secondary"
+                      disabled={cancellingOrderId === orderId}
+                      onClick={() => handleCancelOrder(orderId)}
+                      type="button"
+                    >
+                      {cancellingOrderId === orderId ? "Cancelling..." : "Cancel Order"}
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
 
       <form className="profile-form" onSubmit={handlePasswordSubmit}>
         <h2>Change Password</h2>

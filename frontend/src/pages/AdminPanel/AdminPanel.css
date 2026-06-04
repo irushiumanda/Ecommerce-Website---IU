@@ -219,7 +219,7 @@
   border: 1px solid var(--color-border);
   display: grid;
   gap: 0.75rem;
-  grid-template-columns: minmax(180px, 1fr) auto auto;
+  grid-template-columns: minmax(180px, 1fr) auto minmax(160px, 220px);
   padding: 1rem;
 }
 
@@ -232,6 +232,15 @@
   grid-column: 1 / -1;
   margin: 0;
   padding-left: 1.25rem;
+}
+
+.admin-purchase-card__status {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.admin-purchase-card__meta {
+  grid-column: 1 / -1;
 }
 
 @media (max-width: 640px) {

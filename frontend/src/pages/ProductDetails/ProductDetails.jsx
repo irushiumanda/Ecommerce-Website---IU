@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import fallbackProducts from "../../data/products.json";
 import { getProducts } from "../../services/productService";
@@ -14,6 +15,7 @@ function getUkSizeNumber(size) {
 
 function ProductDetails() {
   const { id } = useParams();
+  const { user } = useAuth();
   const { addToCart, getAvailableStock } = useCart();
   const [products, setProducts] = useState(fallbackProducts);
   const [isLoading, setIsLoading] = useState(true);
@@ -69,8 +71,19 @@ function ProductDetails() {
   const selectedStock =
     selectedColor && selectedSize ? getAvailableStock(product, selectedColor, selectedSize) : null;
   const isOutOfStock = selectedColor && selectedSize && selectedStock <= 0;
+  const canUseCart = user?.role === "user";
 
   function handleAddToCart() {
+    if (!user) {
+      setMessage("Please login to add items to your cart.");
+      return;
+    }
+
+    if (!canUseCart) {
+      setMessage("Admin accounts cannot add items to cart.");
+      return;
+    }
+
     const wasAdded = addToCart(product, selectedColor, selectedSize);
     setMessage(wasAdded ? "Item added to cart." : "Out of stock");
   }

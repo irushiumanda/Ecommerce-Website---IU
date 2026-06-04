@@ -1,15 +1,55 @@
 import { useCart } from "../../context/CartContext";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "./Cart.css";
 
 function Cart() {
-  const { cartItems, decreaseCartItem, getAvailableStock, increaseCartItem, removeFromCart } = useCart();
+  const navigate = useNavigate();
+  const {
+    cartItems,
+    decreaseCartItem,
+    getAvailableStock,
+    increaseCartItem,
+    removeFromCart,
+    setCheckoutItems,
+  } = useCart();
+  const [selectedItemKeys, setSelectedItemKeys] = useState([]);
+  const selectedItems = cartItems.filter((item) => selectedItemKeys.includes(item.cartItemKey));
   const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const selectedTotal = selectedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  useEffect(() => {
+    const cartKeys = new Set(cartItems.map((item) => item.cartItemKey));
+    setSelectedItemKeys((keys) => keys.filter((key) => cartKeys.has(key)));
+  }, [cartItems]);
+
+  function handleSelectItem(cartItemKey) {
+    setSelectedItemKeys((keys) =>
+      keys.includes(cartItemKey)
+        ? keys.filter((key) => key !== cartItemKey)
+        : [...keys, cartItemKey]
+    );
+  }
+
+  function handleCheckout() {
+    setCheckoutItems(selectedItemKeys);
+    navigate("/checkout");
+  }
 
   return (
-    <section className="cart">
-      <h2>Cart</h2>
+    <main className="cart">
+      <div className="cart__header">
+        <div>
+          <h1>Cart</h1>
+          <p>Select the items you want to checkout.</p>
+        </div>
+        <strong>Total: LKR {total.toFixed(2)}</strong>
+      </div>
       {cartItems.length === 0 ? (
-        <p>Your cart is empty.</p>
+        <div className="cart__empty">
+          <p>Your cart is empty.</p>
+          <Link to="/products">Continue Shopping</Link>
+        </div>
       ) : (
         <>
           <ul className="cart__list">
@@ -19,10 +59,19 @@ function Cart() {
 
               return (
                 <li key={item.cartItemKey}>
-                  <div>
+                  <label className="cart__item-select">
+                    <input
+                      checked={selectedItemKeys.includes(item.cartItemKey)}
+                      disabled={isOutOfStock}
+                      onChange={() => handleSelectItem(item.cartItemKey)}
+                      type="checkbox"
+                    />
+                  </label>
+                  <div className="cart__item-details">
                     <span>
                       {item.name} ({item.colorName}, {item.ukSize}) x {item.quantity}
                     </span>
+                    <strong>LKR {(item.price * item.quantity).toFixed(2)}</strong>
                     {isOutOfStock && <p>Out of stock</p>}
                   </div>
                   <div className="cart__actions">
@@ -53,10 +102,18 @@ function Cart() {
               );
             })}
           </ul>
-          <strong>Total: LKR {total.toFixed(2)}</strong>
+          <div className="cart__checkout">
+            <div>
+              <span>{selectedItems.length} selected</span>
+              <strong>LKR {selectedTotal.toFixed(2)}</strong>
+            </div>
+            <button disabled={selectedItems.length === 0} type="button" onClick={handleCheckout}>
+              Checkout
+            </button>
+          </div>
         </>
       )}
-    </section>
+    </main>
   );
 }
 
