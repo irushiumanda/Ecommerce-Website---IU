@@ -1,7 +1,7 @@
 import { apiRequest } from "./api";
 
 export function getProducts() {
-  return apiRequest("/products");
+  return apiRequest("/products", { cache: "no-store" });
 }
 
 export function getProduct(productId) {
